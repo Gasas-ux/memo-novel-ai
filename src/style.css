@@ -1,7 +1,94 @@
-memo-novel-ai/
-├── package.json
-├── index.html
-└── src/
-    ├── main.tsx
-    ├── App.tsx
-    └── style.css
+* {
+  box-sizing: border-box;
+  }
+
+body {
+margin: 0;
+font-family: Arial, sans-serif;
+background: #0f172a;
+color: #f8fafc;
+}
+
+.app {
+min-height: 100vh;
+}
+
+.header {
+padding: 28px 20px;
+background: #1e293b;
+border-bottom: 1px solid #334155;
+}
+
+.header h1 {
+margin: 0;
+font-size: 24px;
+letter-spacing: 1px;
+color: #c4b5fd;
+}
+
+.header p {
+color: #94a3b8;
+margin-bottom: 0;
+}
+
+.navigation {
+display: flex;
+gap: 8px;
+padding: 15px;
+overflow-x: auto;
+background: #111827;
+}
+
+.navigation button {
+padding: 11px 15px;
+border: 0;
+border-radius: 8px;
+background: #334155;
+color: white;
+white-space: nowrap;
+cursor: pointer;
+}
+
+.navigation button.active {
+background: #7c3aed;
+}
+
+.content {
+padding: 24px 20px;
+max-width: 1000px;
+margin: auto;
+}
+
+.content h2 {
+font-size: 25px;
+}
+
+.panel {
+margin-top: 20px;
+padding: 22px;
+background: #1e293b;
+border: 1px solid #334155;
+border-radius: 14px;
+}
+
+.panel h3 {
+color: #c4b5fd;
+}
+
+.panel p {
+color: #cbd5e1;
+}
+
+button {
+font-size: 14px;
+}
+
+@media (max-width: 600px) {
+.header h1 {
+font-size: 21px;
+}
+
+.content {
+padding: 18px 14px;
+}
+    }
