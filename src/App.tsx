@@ -1,9 +1,60 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { getNovels, createNovel } from './novelService';
+
+type Novel = {
+id: string;
+title: string;
+description: string;
+created_at: string;
+};
 
 export default function App() {
-const [activeTab, setActiveTab] = useState('Dashboard');
+const [novels, setNovels] = useState<Novel[]>([]);
+const [title, setTitle] = useState('');
+const [description, setDescription] = useState('');
+const [loading, setLoading] = useState(true);
+const [saving, setSaving] = useState(false);
+const [error, setError] = useState('');
 
-const tabs = ['Dashboard', 'Novel Saya', 'Karakter', 'Dunia Cerita', 'Catatan'];
+async function loadNovels() {
+try {
+setError('');
+const data = await getNovels();
+setNovels(data || []);
+} catch (err) {
+setError(err instanceof Error ? err.message : 'Gagal mengambil data novel.');
+} finally {
+setLoading(false);
+}
+}
+
+useEffect(() => {
+loadNovels();
+}, []);
+
+async function handleCreateNovel() {
+if (!title.trim()) {
+setError('Judul novel wajib diisi.');
+return;
+}
+
+try {
+  setSaving(true);
+  setError('');
+
+  await createNovel(title.trim(), description.trim());
+
+  setTitle('');
+  setDescription('');
+
+  await loadNovels();
+} catch (err) {
+  setError(err instanceof Error ? err.message : 'Gagal menyimpan novel.');
+} finally {
+  setSaving(false);
+}
+
+}
 
 return (
 <div className="app">
@@ -12,58 +63,49 @@ return (
 <p>Ruang kreatif untuk membangun duniamu.</p>
 </header>
 
-  <nav className="navigation">
-    {tabs.map((tab) => (
-      <button
-        key={tab}
-        onClick={() => setActiveTab(tab)}
-        className={activeTab === tab ? 'active' : ''}
-      >
-        {tab}
-      </button>
-    ))}
-  </nav>
-
   <main className="content">
-    <h2>{activeTab}</h2>
-    <p>Selamat datang di Memo Novel AI.</p>
+    <h2>Dashboard Penulis</h2>
 
-    {activeTab === 'Dashboard' && (
-      <section className="panel">
-        <h3>Dashboard Penulis</h3>
-        <p>Mulai bangun cerita, karakter, dan dunia novelmu.</p>
-      </section>
-    )}
+    <section className="panel">
+      <h3>Buat Proyek Novel</h3>
 
-    {activeTab === 'Novel Saya' && (
-      <section className="panel">
-        <h3>Proyek Novel</h3>
-        <p>Kelola semua proyek novelmu di sini.</p>
-      </section>
-    )}
+      <input
+        value={title}
+        onChange={(e) => setTitle(e.target.value)}
+        placeholder="Judul novel..."
+      />
 
-    {activeTab === 'Karakter' && (
-      <section className="panel">
-        <h3>Database Karakter</h3>
-        <p>Simpan profil dan perkembangan karakter.</p>
-      </section>
-    )}
+      <textarea
+        value={description}
+        onChange={(e) => setDescription(e.target.value)}
+        placeholder="Deskripsi novel..."
+      />
 
-    {activeTab === 'Dunia Cerita' && (
-      <section className="panel">
-        <h3>World Building</h3>
-        <p>Bangun sejarah, lokasi, dan sistem kekuatan.</p>
-      </section>
-    )}
+      <button onClick={handleCreateNovel} disabled={saving}>
+        {saving ? 'Menyimpan...' : 'Buat Novel'}
+      </button>
+    </section>
 
-    {activeTab === 'Catatan' && (
-      <section className="panel">
-        <h3>Catatan Cerita</h3>
-        <p>Simpan ide dan perkembangan alur cerita.</p>
-      </section>
-    )}
+    <section className="panel">
+      <h3>Novel Saya</h3>
+
+      {loading && <p>Memuat daftar novel...</p>}
+
+      {!loading && novels.length === 0 && (
+        <p>Belum ada proyek novel.</p>
+      )}
+
+      {novels.map((novel) => (
+        <article key={novel.id}>
+          <h4>{novel.title}</h4>
+          <p>{novel.description}</p>
+        </article>
+      ))}
+    </section>
+
+    {error && <p role="alert">{error}</p>}
   </main>
 </div>
 
 );
-                   }
+  }
